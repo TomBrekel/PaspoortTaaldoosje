@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ontdekdoos &middot; Vlaggen van de wereld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --hout:#C89B6D;
+    --hout-donker:#A87B4F;
+    --papier:#FBF7EF;
+    --inkt:#23395B;
+    --rood:#C8312B;
+    --blauw:#21468B;
+    --geel:#F4C430;
+    --groen:#2E7D4F;
+    --zwart:#2B2B2B;
+    --oranje:#E8772E;
+    --schaduw:0 4px 0 rgba(0,0,0,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Atkinson Hyperlegible',system-ui,sans-serif;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 119px, rgba(168,123,79,.06) 119px 120px),
+      linear-gradient(#F3EBDD,#EFE4D1);
+    color:var(--inkt);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:18px 12px 50px;
+  }
+  h1,h2,h3,.knop,.tab{font-family:'Baloo 2',sans-serif}
+
+  header{text-align:center;margin-bottom:16px}
+  header h1{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800}
+  header p{opacity:.75;max-width:52ch;margin:4px auto 0;line-height:1.5}
+
+  .doos{
+    width:min(860px,100%);
+    background:var(--hout);
+    border-radius:24px;
+    padding:14px;
+    box-shadow:0 10px 0 var(--hout-donker), 0 16px 30px rgba(0,0,0,.18);
+  }
+  .binnen{
+    background:var(--papier);
+    border-radius:16px;
+    padding:22px 20px 28px;
+    min-height:480px;
+  }
+  .verstopt{display:none !important}
+
+  /* ── DE VLAGGENKAST ───────────────────────── */
+  .kast-uitleg{font-size:1.1rem;line-height:1.6;margin-bottom:18px;max-width:60ch}
+  .kast{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+    gap:14px;
+  }
+  .vakje{
+    border:none;background:#fff;cursor:pointer;
+    border-radius:12px;
+    padding:10px 8px 8px;
+    display:flex;flex-direction:column;align-items:center;gap:7px;
+    box-shadow:var(--schaduw);
+    border:2px solid rgba(35,57,91,.12);
+    transition:transform .15s;
+    font-family:inherit;color:inherit;
+  }
+  .vakje:hover{transform:translateY(-4px)}
+  .vakje:focus-visible{outline:3px solid var(--inkt);outline-offset:2px}
+  .vakje .naam{font-weight:700;font-size:.95rem}
+  .vakje.bekeken .naam::after{content:" ✓";color:var(--groen)}
+
+  .vlag{
+    width:100%;
+    aspect-ratio:3/2;
+    border-radius:6px;
+    overflow:hidden;
+    display:flex;
+    border:1.5px solid rgba(35,57,91,.25);
+    position:relative;
+  }
+  .vlag.liggend{flex-direction:column}
+  .vlag.staand{flex-direction:row}
+  .vlag span{flex:1}
+  .vlag .cirkel{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  }
+  .vlag .cirkel i{
+    display:block;width:38%;aspect-ratio:1;border-radius:50%;
+  }
+  .vlag .kruis-v, .vlag .kruis-h{position:absolute;background:var(--kruiskleur)}
+  .vlag .kruis-h{left:0;right:0;top:39%;height:22%}
+  .vlag .kruis-v{top:0;bottom:0;left:28%;width:15%}
+  .vlag svg{width:100%;height:100%;display:block}
+  .vlag.vierkant{aspect-ratio:1;width:66%;margin:0 auto}
+
+  /* ── detailkaart ──────────────────────────── */
+  .detail{position:fixed;inset:0;background:rgba(35,57,91,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .detail-kaart{
+    background:var(--papier);
+    border-radius:20px;
+    padding:26px 24px;
+    width:min(440px,100%);
+    max-height:90vh;overflow:auto;
+    box-shadow:0 14px 40px rgba(0,0,0,.3);
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .detail-kaart .vlag{max-width:240px;margin:0 auto;box-shadow:var(--schaduw)}
+  .detail-kaart h2{font-size:1.6rem;text-align:center}
+  .rijtje{display:flex;gap:8px;align-items:baseline;font-size:1.05rem;line-height:1.5}
+  .rijtje .label{font-weight:700;min-width:92px;flex-shrink:0}
+  .weetje{
+    background:#FFF6DF;
+    border-left:5px solid var(--geel);
+    border-radius:0 10px 10px 0;
+    padding:10px 14px;
+    font-size:1.05rem;line-height:1.55;
+  }
+  .kijkvraag{
+    background:#EAF3EC;
+    border-left:5px solid var(--groen);
+    border-radius:0 10px 10px 0;
+    padding:10px 14px;
+    font-size:1.05rem;line-height:1.55;
+  }
+  .kijkvraag b, .weetje b{font-weight:700}
+  .knop{
+    border:none;cursor:pointer;
+    font-size:1.05rem;font-weight:700;
+    padding:11px 26px;border-radius:14px;
+    background:var(--inkt);color:var(--papier);
+    box-shadow:0 4px 0 #16263E;
+    align-self:center;
+  }
+  .knop:active{transform:translateY(3px);box-shadow:none}
+  .knop:focus-visible{outline:3px solid var(--oranje);outline-offset:2px}
+  .knop.licht{background:#E4D8C2;color:var(--inkt);box-shadow:0 4px 0 #C9B997}
+
+  @media (max-width:480px){
+    .binnen{padding:14px 12px 20px}
+    .kast{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>De vlaggenkast</h1>
+  <p>Hier doe je onderzoek. Kijk, lees en vergelijk.<br>
+     Wat je ontdekt, werk je uit op papier.</p>
+</header>
+
+<div class="doos">
+
+  <!-- ── DE VLAGGENKAST ── -->
+  <div class="binnen" id="paneelKast">
+    <p class="kast-uitleg">
+      Er liggen <b>20 vlaggen</b> in de kast.
+      Tik op een vlag om hem goed te bekijken.
+      Bij elke vlag staat een weetje en een kijkvraag.
+      Je hoeft niet alles te bekijken. Kies wat jou nieuwsgierig maakt.
+    </p>
+    <div class="kast" id="kast"></div>
+  </div>
+
+</div>
+
+<!-- detailkaart (verschijnt bij tik op vlag) -->
+<div class="detail verstopt" id="detail" role="dialog" aria-modal="true">
+  <div class="detail-kaart" id="detailKaart"></div>
+</div>
+
+<script>
+/* ── kleuren ─────────────────────────────── */
+const KLEUR = {
+  rood:"#C8312B", wit:"#FFFFFF", blauw:"#21468B", lichtblauw:"#4E8FD8",
+  geel:"#F4C430", groen:"#2E7D4F", zwart:"#2B2B2B", oranje:"#E8772E"
+};
+
+/* ── de 18 vlaggen ───────────────────────── */
+/* type: banen | cirkel | kruis | ster */
+const LANDEN = [
+  {naam:"Nederland", continent:"Europa", type:"banen", richting:"liggend", banen:["rood","wit","blauw"],
+   weetje:"Vroeger was de bovenste baan <b>oranje</b>. Oranje verf werd op zee snel vaal, daarom werd het rood.",
+   kijkvraag:"Welke andere vlag in de kast lijkt heel erg op deze? Wat is het verschil?"},
+  {naam:"Luxemburg", continent:"Europa", type:"banen", richting:"liggend", banen:["rood","wit","lichtblauw"],
+   weetje:"Deze vlag lijkt bijna precies op die van Nederland. Alleen het blauw is lichter.",
+   kijkvraag:"Leg deze vlag in je hoofd naast die van Nederland. Zie jij het verschil?"},
+  {naam:"Frankrijk", continent:"Europa", type:"banen", richting:"staand", banen:["blauw","wit","rood"],
+   weetje:"Dezelfde kleuren als Nederland, maar de banen <b>staan</b>. Zo'n staande vlag heet een driekleur.",
+   kijkvraag:"Hoeveel vlaggen in de kast hebben staande banen? Tel ze."},
+  {naam:"Duitsland", continent:"Europa", type:"banen", richting:"liggend", banen:["zwart","rood","geel"],
+   weetje:"Zwart, rood en goud zijn heel oude Duitse kleuren. Ze komen van ridders van lang geleden.",
+   kijkvraag:"Welke vlag heeft dezelfde drie kleuren, maar dan anders neergelegd?"},
+  {naam:"Belgi&euml;", continent:"Europa", type:"banen", richting:"staand", banen:["zwart","geel","rood"],
+   weetje:"Dezelfde kleuren als Duitsland! Maar in Belgi&euml; staan de banen rechtop.",
+   kijkvraag:"Welke kleur staat bij Duitsland boven en bij Belgi&euml; vooraan?"},
+  {naam:"Itali&euml;", continent:"Europa", type:"banen", richting:"staand", banen:["groen","wit","rood"],
+   weetje:"Sommige mensen zeggen: groen is het gras, wit is de sneeuw op de bergen, rood is de liefde.",
+   kijkvraag:"Er is nog een vlag met groen, wit en een derde kleur. Welk land is dat?"},
+  {naam:"Ierland", continent:"Europa", type:"banen", richting:"staand", banen:["groen","wit","oranje"],
+   weetje:"Het wit in het midden betekent <b>vrede</b> tussen twee groepen mensen: de groene en de oranje kant.",
+   kijkvraag:"Wat is het verschil met de vlag van Itali&euml;?"},
+  {naam:"Polen", continent:"Europa", type:"banen", richting:"liggend", banen:["wit","rood"],
+   weetje:"Wit staat voor een witte adelaar, de vogel uit een heel oud Pools verhaal.",
+   kijkvraag:"Welke vlag heeft dezelfde kleuren, maar dan omgedraaid... en nog een keer rood?"},
+  {naam:"Oostenrijk", continent:"Europa", type:"banen", richting:"liggend", banen:["rood","wit","rood"],
+   weetje:"Een verhaal zegt: een hertog vocht zo hard dat zijn witte jas rood werd, behalve onder zijn riem.",
+   kijkvraag:"Hoeveel banen heeft deze vlag? En hoeveel kleuren?"},
+  {naam:"Hongarije", continent:"Europa", type:"banen", richting:"liggend", banen:["rood","wit","groen"],
+   weetje:"Rood is kracht, wit is trouw en groen is hoop. Elke kleur betekent iets.",
+   kijkvraag:"Welke vlag gebruikt dezelfde kleuren maar met staande banen?"},
+  {naam:"Oekra&iuml;ne", continent:"Europa", type:"banen", richting:"liggend", banen:["lichtblauw","geel"],
+   weetje:"Blauw is de lucht en geel is een veld vol graan. De vlag is dus een soort foto van het land.",
+   kijkvraag:"Wat zie je als je deze vlag op zijn kop houdt? Bestaat die vlag ook?"},
+  {naam:"Zweden", continent:"Europa", type:"kruis", grond:"lichtblauw", kruis:"geel",
+   weetje:"Bijna alle landen in het noorden van Europa hebben een kruis op de vlag. Het kruis staat niet in het midden!",
+   kijkvraag:"Zoek de andere kruisvlag in de kast. Welke kleuren zijn omgewisseld... of niet?"},
+  {naam:"Denemarken", continent:"Europa", type:"kruis", grond:"rood", kruis:"wit",
+   weetje:"Dit is de <b>oudste vlag van de wereld</b> die nog steeds wordt gebruikt. Hij is meer dan 800 jaar oud!",
+   kijkvraag:"Wat hebben de vlaggen van Denemarken en Zweden hetzelfde?"},
+  {naam:"Japan", continent:"Azi&euml;", type:"cirkel", grond:"wit", cirkel:"rood",
+   weetje:"De rode cirkel is de <b>zon</b>. Japan noemt zichzelf het land van de rijzende zon.",
+   kijkvraag:"Dit is de enige vlag in de kast zonder banen of kruis. Waarom is hij toch makkelijk te herkennen?"},
+  {naam:"Turkije", continent:"Azi&euml; en Europa", type:"svg", kleurenTekst:"rood, wit",
+   svg:'<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#C8312B"/><circle cx="115" cy="100" r="50" fill="#fff"/><circle cx="128" cy="100" r="40" fill="#C8312B"/><path fill="#fff" d="M226 100 208.1 105.9 208 124.7 196.9 109.5 179 115.3 190 100 179 84.7 196.9 90.5 208 75.3 208.1 94.1Z"/></svg>',
+   weetje:"Op deze vlag staan een maan en een ster. Een oud verhaal zegt dat een koning ze samen aan de hemel zag.",
+   kijkvraag:"De maan op de vlag is niet vol maar dun. Hoe noem je zo'n dunne maan?"},
+  {naam:"Indonesi&euml;", continent:"Azi&euml;", type:"banen", richting:"liggend", banen:["rood","wit"],
+   weetje:"Precies het omgekeerde van Polen! Rood boven, wit onder. Twee landen, bijna dezelfde vlag.",
+   kijkvraag:"Indonesi&euml; en Polen liggen heel ver uit elkaar. Zoek beide landen op de wereldkaart in de klas."},
+  {naam:"Cura&ccedil;ao", continent:"Zuid-Amerika (Caribisch gebied)", type:"svg", kleurenTekst:"blauw, geel, wit",
+   svg:'<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#21468B"/><rect y="125" width="300" height="25" fill="#F4C430"/><path fill="#fff" d="M55 28l6.5 20h21l-17 12.4 6.5 20-17-12.4-17 12.4 6.5-20-17-12.4h21z"/><path fill="#fff" d="M105 60l8.7 26.7h28l-22.7 16.5 8.7 26.8-22.7-16.6-22.7 16.6 8.7-26.8L68.3 86.7h28z"/></svg>',
+   weetje:"Cura&ccedil;ao hoort bij het Koninkrijk der Nederlanden! Het blauw is de zee en de lucht, de gele baan is de zon. De twee sterren zijn het eiland Cura&ccedil;ao en Klein Cura&ccedil;ao.",
+   kijkvraag:"Waarom zou de ene ster groter zijn dan de andere?"},
+  {naam:"Marokko", continent:"Afrika", type:"svg", kleurenTekst:"rood, groen",
+   svg:'<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#C8312B"/><path fill="none" stroke="#2E7D4F" stroke-width="8" d="M150 50 179.4 140.5 102.4 84.5H197.6L120.6 140.5Z"/></svg>',
+   weetje:"De ster heeft vijf punten en is van lijnen gemaakt, niet ingekleurd. Hij heet het <b>zegel van Salomo</b>.",
+   kijkvraag:"Volg de groene lijn met je vinger. Kun je de hele ster tekenen zonder je potlood op te tillen?"},
+  {naam:"Zwitserland", continent:"Europa", type:"svg", vierkant:true, kleurenTekst:"rood, wit",
+   svg:'<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#C8312B"/><rect x="83" y="45" width="34" height="110" fill="#fff"/><rect x="45" y="83" width="110" height="34" fill="#fff"/></svg>',
+   weetje:"Deze vlag is niet rechthoekig maar <b>vierkant</b>! Bijna alle vlaggen op de wereld zijn rechthoeken, deze niet.",
+   kijkvraag:"Vergelijk dit kruis met dat van Denemarken. Noem twee verschillen."},
+  {naam:"Canada", continent:"Noord-Amerika", type:"svg", kleurenTekst:"rood, wit",
+   svg:'<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#fff"/><rect width="75" height="200" fill="#C8312B"/><rect x="225" width="75" height="200" fill="#C8312B"/><path fill="#C8312B" d="M150 42l7 17 13-5-5 18 18-8-8 20 20-6-12 22 14 2-32 24 4 10-19-4v18h-4v-18l-19 4 4-10-32-24 14-2-12-22 20 6-8-20 18 8-5-18 13 5z"/></svg>',
+   weetje:"Het blad op de vlag is een <b>esdoornblad</b>. Van het sap van die boom wordt ahornsiroop gemaakt, lekker op pannenkoeken! De vlag bestaat pas sinds 1965.",
+   kijkvraag:"Hoeveel punten heeft het blad? Tel ze. En welke andere vlaggen in de kast gebruiken alleen rood en wit?"}
+];
+
+/* ── elementen ───────────────────────────── */
+const $=id=>document.getElementById(id);
+const kast=$("kast");
+const detail=$("detail"), detailKaart=$("detailKaart");
+
+/* ── vlag tekenen ────────────────────────── */
+function maakVlagEl(l){
+  const d=document.createElement("div");
+  if(l.type==="banen"){
+    d.className="vlag "+l.richting;
+    l.banen.forEach(b=>{
+      const s=document.createElement("span");
+      s.style.background=KLEUR[b];
+      d.appendChild(s);
+    });
+  }else if(l.type==="cirkel"){
+    d.className="vlag";
+    d.style.background=KLEUR[l.grond];
+    d.innerHTML='<div class="cirkel"><i style="background:'+KLEUR[l.cirkel]+'"></i></div>';
+  }else if(l.type==="kruis"){
+    d.className="vlag";
+    d.style.background=KLEUR[l.grond];
+    d.style.setProperty("--kruiskleur",KLEUR[l.kruis]);
+    d.innerHTML='<div class="kruis-h"></div><div class="kruis-v"></div>';
+  }else if(l.type==="svg"){
+    d.className="vlag"+(l.vierkant?" vierkant":"");
+    d.innerHTML=l.svg;
+  }
+  return d;
+}
+
+/* ── kast vullen ─────────────────────────── */
+LANDEN.forEach((l,i)=>{
+  const v=document.createElement("button");
+  v.className="vakje";
+  v.appendChild(maakVlagEl(l));
+  const n=document.createElement("div");
+  n.className="naam";
+  n.innerHTML=l.naam;
+  v.appendChild(n);
+  v.addEventListener("click",()=>{
+    v.classList.add("bekeken");
+    toonDetail(l);
+  });
+  kast.appendChild(v);
+});
+
+/* ── detailkaart ─────────────────────────── */
+function toonDetail(l){
+  const banenInfo = l.type==="banen"
+    ? '<div class="rijtje"><span class="label">Banen</span><span>'+l.banen.length+' banen, ze '+(l.richting==="liggend"?"liggen":"staan")+'</span></div>'
+    : "";
+  const kleuren = l.kleurenTekst ? l.kleurenTekst
+    : l.type==="banen" ? [...new Set(l.banen)].join(", ")
+    : [l.grond, l.cirkel||l.kruis].join(", ");
+  detailKaart.innerHTML =
+    '<h2>'+l.naam+'</h2>' +
+    '<div id="dvlag"></div>' +
+    '<div class="rijtje"><span class="label">Werelddeel</span><span>'+l.continent+'</span></div>' +
+    '<div class="rijtje"><span class="label">Kleuren</span><span>'+kleuren+'</span></div>' +
+    banenInfo +
+    '<div class="weetje">💡 <b>Weetje:</b> '+l.weetje+'</div>' +
+    '<div class="kijkvraag">🔍 <b>Kijkvraag:</b> '+l.kijkvraag+'</div>' +
+    '<button class="knop" id="sluitDetail">Terug naar de kast</button>';
+  detailKaart.querySelector("#dvlag").appendChild(maakVlagEl(l));
+  detail.classList.remove("verstopt");
+  detailKaart.querySelector("#sluitDetail").addEventListener("click",sluit);
+  detailKaart.querySelector("#sluitDetail").focus();
+}
+function sluit(){ detail.classList.add("verstopt"); }
+detail.addEventListener("click",e=>{ if(e.target===detail) sluit(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") sluit(); });
+
+</script>
+</body>
+</html>
